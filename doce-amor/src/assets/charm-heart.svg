@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 292" width="240" height="292">
+  <defs>
+    <linearGradient id="g-body" x1="0.12" y1="0.04" x2="0.88" y2="0.98">
+      <stop offset="0" stop-color="#fff4cf"/>
+      <stop offset="0.26" stop-color="#f3d382"/>
+      <stop offset="0.58" stop-color="#d69e42"/>
+      <stop offset="0.86" stop-color="#a8681f"/>
+      <stop offset="1" stop-color="#7f4a12"/>
+    </linearGradient>
+    <linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c2"/>
+      <stop offset="0.5" stop-color="#d9a24a"/>
+      <stop offset="1" stop-color="#8d5516"/>
+    </linearGradient>
+    <linearGradient id="g-face" x1="0.2" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#e0ad55" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#8a5215" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="g-shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- jump ring and bail -->
+  <circle cx="120" cy="12" r="8.5" fill="none" stroke="url(#g-ring)" stroke-width="5"/>
+  <ellipse cx="120" cy="40" rx="7" ry="17" fill="none" stroke="url(#g-ring)" stroke-width="5.5"/>
+  <!-- heart body -->
+  <path d="M120 64C104 34 80 24 60 26C28 29 8 58 10 92C13 146 64 200 120 284C176 200 227 146 230 92C232 58 212 29 180 26C160 24 136 34 120 64Z"
+        fill="url(#g-body)" stroke="#7a4510" stroke-opacity="0.55" stroke-width="2.5"/>
+  <!-- bevel: inner rim catching the light -->
+  <path d="M120 80C106 52 85 43 66 45C40 47 26 70 28 96C31 140 74 186 120 256C166 186 209 140 212 96C214 70 200 47 174 45C155 43 134 52 120 80Z"
+        fill="url(#g-face)" stroke="#fff6d6" stroke-opacity="0.6" stroke-width="2.2"/>
+  <!-- engraved heart -->
+  <path d="M120 128C113 114 101 110 92 111C80 113 73 123 74 135C76 155 96 174 120 204C144 174 164 155 166 135C167 123 160 113 148 111C139 110 127 114 120 128Z"
+        fill="none" stroke="#8a5216" stroke-opacity="0.55" stroke-width="3"/>
+  <path d="M120 131C113 117 101 113 92 114C80 116 73 126 74 138C76 158 96 177 120 207C144 177 164 158 166 138C167 126 160 116 148 114C139 113 127 117 120 131Z"
+        fill="none" stroke="#fff3cc" stroke-opacity="0.55" stroke-width="1.6"/>
+  <!-- specular highlights -->
+  <ellipse cx="70" cy="76" rx="34" ry="19" transform="rotate(-34 70 76)" fill="url(#g-shine)"/>
+  <ellipse cx="190" cy="118" rx="9" ry="22" transform="rotate(24 190 118)" fill="url(#g-shine)" opacity="0.55"/>
+  <path d="M176 52l3.2 9.6 9.6 3.2-9.6 3.2-3.2 9.6-3.2-9.6-9.6-3.2 9.6-3.2z" fill="#fffdf2" opacity="0.9"/>
+</svg>

@@ -1,0 +1,303 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Doce Amor — design tokens.
+ * Paleta tirada das fotos da loja: creme dos fundos, chocolate/espresso,
+ * caramelo e dourado dos laços, madeira dos caixotes, rosé do Instagram e o
+ * vermelho dos corações (usado com parcimônia).
+ */
+:root {
+  --radius: 1.1rem;
+
+  --background: #fbf6ef;
+  --foreground: #2b1b14;
+  --card: #fffaf4;
+  --card-foreground: #2b1b14;
+  --popover: #fffaf4;
+  --popover-foreground: #2b1b14;
+  --primary: #2b1b14;
+  --primary-foreground: #fbf6ef;
+  --secondary: #f3e7d8;
+  --secondary-foreground: #2b1b14;
+  --muted: #f2e8dc;
+  --muted-foreground: #76594a;
+  --accent: #f7e6c9;
+  --accent-foreground: #2b1b14;
+  --destructive: #b3262e;
+  --border: #eadccb;
+  --input: #e2d1bd;
+  --ring: #c08a3e;
+
+  --chart-1: #b9813a;
+  --chart-2: #c98b7f;
+  --chart-3: #6b4a38;
+  --chart-4: #e5bd6c;
+  --chart-5: #2b1b14;
+
+  /* brand */
+  --cream: #fbf6ef;
+  --linen: #f3e7d8;
+  --espresso: #2b1b14;
+  --cocoa: #6b4a38;
+  --caramel: #b9813a;
+  --caramel-ink: #8a5a20;
+  --honey: #e5bd6c;
+  --wood: #a9743f;
+  --rose: #c98b7f;
+  --blush: #f4dfd8;
+  --love: #b3262e;
+  --whatsapp: #1fa855;
+  --whatsapp-ink: #0f7a3b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-cream: var(--cream);
+  --color-linen: var(--linen);
+  --color-espresso: var(--espresso);
+  --color-cocoa: var(--cocoa);
+  --color-caramel: var(--caramel);
+  --color-caramel-ink: var(--caramel-ink);
+  --color-honey: var(--honey);
+  --color-wood: var(--wood);
+  --color-rose: var(--rose);
+  --color-blush: var(--blush);
+  --color-love: var(--love);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-ink: var(--whatsapp-ink);
+
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-script: 'Great Vibes', 'Snell Roundhand', cursive;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 12px);
+
+  --shadow-soft: 0 1px 2px rgb(43 27 20 / 0.05), 0 8px 24px -12px rgb(43 27 20 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(43 27 20 / 0.06), 0 22px 48px -22px rgb(43 27 20 / 0.35);
+
+  --animate-float: da-float 6s ease-in-out infinite;
+  --animate-shimmer: da-shimmer 2.6s linear infinite;
+  --animate-marquee: da-marquee 38s linear infinite;
+  --animate-pulse-ring: da-pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    /* clip (not hidden): no horizontal scroll and no new scroll container,
+       so position: sticky and the scroll-driven sections keep working. */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01' on;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--honey) 55%, transparent);
+    color: var(--espresso);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--caramel);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  /* Soft, rounded Fraunces for warm display headings. */
+  .font-display-soft {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  }
+
+  .eyebrow {
+    @apply text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-caramel-ink;
+  }
+
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .1 0 0 0 0 .07 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .gold-text {
+    background: linear-gradient(100deg, #8a5a20 0%, #c9933f 35%, #e9c27a 50%, #c9933f 65%, #8a5a20 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ribbon-divider {
+    background-image: linear-gradient(90deg, transparent, var(--caramel), transparent);
+    height: 1px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes da-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes da-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+@keyframes da-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes da-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/*
+ * Glyph Portal dressed for Doce Amor. Unlayered on purpose: the component's own
+ * rules are unlayered, and these need to win over them.
+ */
+.da-portal {
+  font-family: var(--font-sans);
+}
+.da-portal [data-gp-caption] {
+  font-size: 13px;
+  color: var(--cocoa);
+  inset: auto 6% 8%;
+}
+.da-portal [data-gp-hint] {
+  color: var(--cocoa);
+  max-width: 24ch;
+}
+.da-portal [data-gp-enter] {
+  font-weight: 700;
+  color: var(--espresso);
+  gap: 10px;
+}
+.da-portal [data-gp-enter]:focus-visible {
+  background: var(--cream);
+  color: var(--espresso);
+}
+.da-portal [data-gp-touch-picker] {
+  font: 600 13px/1.4 var(--font-sans);
+  color: var(--cocoa);
+}
+.da-portal [data-gp-select] {
+  border-radius: 999px;
+  border-color: var(--input);
+  background: var(--card);
+  color: var(--espresso);
+  font: 600 13px/1 var(--font-sans);
+  padding: 0 14px;
+}
+.da-portal [data-gp-letter]:focus-visible,
+.da-portal [data-gp-select]:focus-visible {
+  outline-color: var(--caramel);
+}
+@media (max-width: 767px) {
+  /* Clear the bottom shortcut bar on phones. */
+  .da-portal [data-gp-caption] {
+    bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  }
+}

@@ -1,0 +1,13 @@
+# Netlify: com "Base directory" = doce-amor, o build usa estas configurações.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Arquivos com hash no nome podem ficar em cache por um ano.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
