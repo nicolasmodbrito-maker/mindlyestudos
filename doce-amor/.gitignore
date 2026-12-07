@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# The repository root ignores Python "lib/" folders; this one is source code.
+!/src/lib/
