@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The ready-made copy of the site is build output, not source. */
+@source not '../site-pronto';
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
