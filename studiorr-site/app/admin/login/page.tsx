@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await isAdmin()) redirect("/admin");
   const sp = await searchParams;
   const next = typeof sp.next === "string" && sp.next.startsWith("/admin") ? sp.next : "/admin";
-  const devHint = !process.env.ADMIN_PASSWORD && !process.env.VERCEL;
+  const devHint = !process.env.ADMIN_PASSWORD && process.env.NODE_ENV !== "production";
 
   return (
     <main className="grid min-h-dvh bg-[#f6f1ec] lg:grid-cols-[1.1fr_1fr]">

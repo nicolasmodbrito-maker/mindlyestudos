@@ -5,7 +5,7 @@ Site institucional com agendamento online e painel administrativo para o Studio 
 - **Site** (`/`): apresentação, serviços, galeria, depoimento, localização e agendamento online em 3 passos, com WhatsApp como alternativa em todo lugar.
 - **Painel** (`/admin`): agenda semanal, agendamentos, clientes com ficha e histórico, serviços, horários, folgas, Google Agenda e notificações no celular. Instalável como app no iPhone e no Android.
 
-Feito com Next.js 16, React 19, Tailwind CSS 4, GSAP + Lenis (animações) e Postgres.
+Feito com Next.js 16, React 19, Tailwind CSS 4, GSAP + Lenis (animações) e Postgres. Funciona no Netlify e na Vercel.
 
 ---
 
@@ -19,24 +19,43 @@ npm run dev
 Abra http://localhost:3000. Sem `DATABASE_URL`, o projeto cria um banco local em `./.data` com os serviços já cadastrados.
 O painel fica em http://localhost:3000/admin; em desenvolvimento a senha é `studiorr`.
 
-## Publicar na Vercel
+## Publicar no Netlify
 
-1. **Banco de dados.** Crie um Postgres gratuito no [Neon](https://neon.tech) ou no Supabase (ou pelo Marketplace da Vercel) e copie a URL de conexão.
-2. **Importe o projeto** na Vercel, com a pasta `studiorr-site` como _Root Directory_.
-3. **Variáveis de ambiente** (Settings → Environment Variables), conforme o `.env.example`:
+O site tem uma parte que roda no servidor (agendamento, painel, Google Agenda). Por isso **não dá para arrastar a pasta** para o Netlify, como se faz com sites simples. Ele precisa ser ligado ao GitHub, e o Netlify cuida do resto.
 
-   | Variável | Para quê |
-   | --- | --- |
-   | `DATABASE_URL` | Banco Postgres (obrigatória) |
-   | `ADMIN_PASSWORD` | Senha do painel (obrigatória) |
-   | `SESSION_SECRET` | Segredo com 32+ caracteres: `openssl rand -base64 48` (obrigatória) |
-   | `APP_URL` | Endereço do site, ex.: `https://studiorrnails.com.br` |
-   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Integração com o Google Agenda |
-   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Notificações no celular |
-   | `CRON_SECRET` | Protege o resumo diário das 7h30 |
+1. **Banco de dados.** Crie uma conta gratuita no [Neon](https://neon.tech), crie um projeto (região São Paulo, se houver) e copie a _connection string_ (começa com `postgresql://`).
+2. **Ligue o repositório.** No Netlify:
+   - **Usar o site que já existe** (mantém o endereço atual): abra o site → _Site configuration_ → _Build & deploy_ → _Link repository_ (ou _Manage repository_) → GitHub → `mindlyestudos`.
+   - **Ou criar outro site:** _Add new site_ → _Import an existing project_ → GitHub → `mindlyestudos`.
+3. **Configurações do build** (na mesma tela):
+   - _Branch to deploy_: a branch onde está o código (`main`, se ele já tiver sido juntado nela);
+   - _Base directory_: `studiorr-site`;
+   - _Build command_ e _Publish directory_: deixe como o Netlify sugerir (`npm run build` e `.next`; o `netlify.toml` já informa).
+4. **Variáveis de ambiente.** Em _Site configuration_ → _Environment variables_, cadastre as variáveis da tabela abaixo. As três primeiras são obrigatórias. Depois, em _Deploys_, clique em **Trigger deploy**.
+5. **Domínio.** Em _Domain management_, aponte `studiorrnails.com.br` (ou use o endereço `.netlify.app` por enquanto).
 
-4. **Deploy.** As tabelas e os serviços são criados sozinhos no primeiro acesso.
-5. **Domínio.** Em Settings → Domains, aponte `studiorrnails.com.br` para o projeto.
+O resumo diário das 7h30 já está pronto para o Netlify (`netlify/functions/resumo-diario.mts`). Ele só precisa de `CRON_SECRET` e `APP_URL`.
+
+## Publicar na Vercel (alternativa)
+
+1. Crie o banco (Neon, Supabase ou pelo Marketplace da Vercel).
+2. Importe o repositório com `studiorr-site` como _Root Directory_.
+3. Cadastre as mesmas variáveis e faça o deploy. O resumo diário usa o `vercel.json`.
+
+## Variáveis de ambiente
+
+| Variável | Para quê |
+| --- | --- |
+| `DATABASE_URL` | Banco Postgres (obrigatória) |
+| `ADMIN_PASSWORD` | Senha do painel (obrigatória) |
+| `SESSION_SECRET` | Segredo com 32+ caracteres: `openssl rand -base64 48` ou um gerador de senhas (obrigatória) |
+| `APP_URL` | Endereço do site, ex.: `https://studiorrnails.com.br` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Integração com o Google Agenda |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Notificações no celular |
+| `CRON_SECRET` | Protege o resumo diário das 7h30 |
+
+Por segurança, em produção o painel **não abre** sem `ADMIN_PASSWORD` e `SESSION_SECRET`: a senha de teste `studiorr` só funciona no computador.
+As tabelas e os serviços são criados sozinhos no primeiro acesso.
 
 ## Google Agenda
 
@@ -59,12 +78,12 @@ Opcionalmente, compromissos pessoais da agenda bloqueiam o horário no site.
 ## Notificações no celular
 
 1. Gere as chaves: `npx web-push generate-vapid-keys`.
-2. Cadastre `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (ex.: `mailto:contato@studiorrnails.com.br`) e faça um novo deploy.
+2. Cadastre `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (ex.: `mailto:contato@studiorrnails.com.br`) e faça um novo deploy. A chave pública só passa a valer depois de um novo deploy.
 3. No celular, abra o painel:
    - **Android (Chrome):** Configurações → Notificações → “Ativar notificações neste aparelho”.
    - **iPhone (iOS 16.4+):** no Safari, toque em Compartilhar → “Adicionar à Tela de Início”, abra o **Studio RR** pelo ícone e ative as notificações em Configurações.
 
-Avisos enviados: novo agendamento pelo site (na hora) e resumo do dia (terça a sábado, 7h30, via Vercel Cron, que precisa de `CRON_SECRET`).
+Avisos enviados: novo agendamento pelo site (na hora) e resumo do dia (terça a sábado, 7h30, que precisa de `CRON_SECRET`).
 
 ## Ajustes iniciais
 

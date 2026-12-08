@@ -7,7 +7,8 @@ const DEV_SECRET = "studiorr-dev-secret-change-me-0000000000";
 export function sessionSecret() {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;
-  if (process.env.NODE_ENV === "production" && process.env.VERCEL) {
+  // Em produção (Vercel, Netlify ou qualquer servidor) o segredo de exemplo nunca é usado.
+  if (process.env.NODE_ENV === "production") {
     throw new Error("Defina SESSION_SECRET (mínimo 32 caracteres) nas variáveis de ambiente.");
   }
   return DEV_SECRET;
@@ -44,6 +45,7 @@ export function safeEqual(a: string, b: string) {
 export function adminPassword() {
   const p = process.env.ADMIN_PASSWORD;
   if (p) return p;
-  if (process.env.NODE_ENV === "production" && process.env.VERCEL) return null;
+  // A senha "studiorr" vale só no computador de desenvolvimento.
+  if (process.env.NODE_ENV === "production") return null;
   return "studiorr";
 }

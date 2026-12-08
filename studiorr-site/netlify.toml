@@ -1,0 +1,8 @@
+# Netlify: o Next.js é detectado sozinho (Next.js Runtime).
+# No painel do Netlify, use "studiorr-site" como Base directory.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

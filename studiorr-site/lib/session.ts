@@ -11,9 +11,11 @@ function secretKey(secret: string) {
   return new TextEncoder().encode("session:" + secret);
 }
 
-export function resolveSecret() {
+/** Segredo da sessão. Em produção, sem SESSION_SECRET válido ninguém entra (nunca usa o segredo de exemplo). */
+export function resolveSecret(): string | null {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;
+  if (process.env.NODE_ENV === "production") return null;
   return "studiorr-dev-secret-change-me-0000000000";
 }
 
@@ -25,8 +27,8 @@ export async function signSession(secret: string) {
     .sign(secretKey(secret));
 }
 
-export async function verifySession(token: string | undefined, secret: string) {
-  if (!token) return false;
+export async function verifySession(token: string | undefined, secret: string | null) {
+  if (!token || !secret) return false;
   try {
     const { payload } = await jwtVerify(token, secretKey(secret), { algorithms: ["HS256"] });
     return payload.role === "admin";

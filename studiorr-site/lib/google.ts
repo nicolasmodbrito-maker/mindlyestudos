@@ -32,6 +32,7 @@ export function appUrl(fallbackOrigin?: string) {
   const env = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL;
   if (env) return env.replace(/\/$/, "");
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.URL) return process.env.URL.replace(/\/$/, ""); // Netlify
   return (fallbackOrigin ?? "http://localhost:3000").replace(/\/$/, "");
 }
 

@@ -2,8 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { exchangeCode } from "@/lib/google";
 import { listBookings, logActivity } from "@/lib/data";
 import { syncBookingToGoogle } from "@/lib/google";
+import { isAdmin } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
+  if (!(await isAdmin())) return NextResponse.redirect(new URL("/admin/login", request.url));
   const url = request.nextUrl;
   const back = (q: string) => {
     const res = NextResponse.redirect(new URL(`/admin/configuracoes?google=${q}`, request.url));

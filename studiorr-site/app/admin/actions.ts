@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { endSession, requireAdmin, startSession } from "@/lib/auth";
+import { resolveSecret } from "@/lib/session";
 import { adminPassword, safeEqual } from "@/lib/secrets";
 import {
   createBlock,
@@ -54,6 +55,7 @@ export async function loginAction(_: unknown, formData: FormData): Promise<{ err
 
   const expected = adminPassword();
   if (!expected) return { error: "Defina ADMIN_PASSWORD nas variáveis de ambiente para liberar o painel." };
+  if (!resolveSecret()) return { error: "Defina SESSION_SECRET (mínimo 32 caracteres) nas variáveis de ambiente." };
   const password = String(formData.get("password") ?? "");
   if (!safeEqual(password, expected)) {
     recent.push(now);

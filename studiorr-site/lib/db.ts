@@ -21,7 +21,8 @@ const g = globalThis as unknown as {
 };
 
 async function createExecutor(): Promise<Executor> {
-  const url = process.env.DATABASE_URL;
+  // DATABASE_URL (Neon, Supabase…) ou o banco do próprio Netlify (Netlify Database).
+  const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
     const sql = postgres(url, {
@@ -44,17 +45,22 @@ async function createExecutor(): Promise<Executor> {
     };
   }
 
-  if (process.env.NODE_ENV === "production" && process.env.VERCEL) {
+  if (process.env.VERCEL || process.env.NETLIFY || process.env.SITE_ID) {
     throw new Error(
-      "DATABASE_URL não configurada. Crie um banco Postgres (ex.: Neon) e defina DATABASE_URL nas variáveis da Vercel.",
+      "DATABASE_URL não configurada. Crie um banco Postgres (ex.: Neon) e defina DATABASE_URL nas variáveis de ambiente da hospedagem.",
     );
   }
 
+  // Sem banco configurado: banco local em ./.data (só para rodar no computador).
   const { PGlite } = await import("@electric-sql/pglite");
   const path = await import("node:path");
   const fs = await import("node:fs");
   const dir = path.join(process.cwd(), ".data", "pglite");
-  fs.mkdirSync(dir, { recursive: true });
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch {
+    throw new Error("DATABASE_URL não configurada e não há onde criar o banco local. Defina DATABASE_URL.");
+  }
   const pg = new PGlite(dir);
   await pg.waitReady;
   return {

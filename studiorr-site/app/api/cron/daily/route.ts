@@ -6,7 +6,7 @@ import { addDays, fmtTime, todayLocal, zonedToUtc } from "@/lib/time";
 export const dynamic = "force-dynamic";
 
 /**
- * Resumo da manhã (chamado pelo Cron da Vercel, ver vercel.json):
+ * Resumo da manhã (Vercel: vercel.json · Netlify: netlify/functions/resumo-diario.mts):
  * "Hoje você tem 5 atendimentos · 2 aguardando confirmação".
  */
 export async function GET(request: NextRequest) {

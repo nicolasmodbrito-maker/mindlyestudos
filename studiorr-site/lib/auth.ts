@@ -2,11 +2,11 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sessionSecret } from "./secrets";
-import { SESSION_COOKIE, SESSION_DAYS, signSession, verifySession } from "./session";
+import { SESSION_COOKIE, SESSION_DAYS, resolveSecret, signSession, verifySession } from "./session";
 
 export async function isAdmin() {
   const store = await cookies();
-  return verifySession(store.get(SESSION_COOKIE)?.value, sessionSecret());
+  return verifySession(store.get(SESSION_COOKIE)?.value, resolveSecret());
 }
 
 /** Use no topo de páginas e Server Actions do painel. */
