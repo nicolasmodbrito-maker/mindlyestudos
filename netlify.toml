@@ -1,0 +1,11 @@
+# Netlify: o site do Studio RR fica na pasta "studiorr-site".
+# Com este arquivo na raiz do repositório, não é preciso preencher
+# "Base directory" no painel do Netlify: ele já sabe onde está o site.
+# (publish é relativo à pasta base.)
+[build]
+  base = "studiorr-site"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -29,8 +29,7 @@ O site tem uma parte que roda no servidor (agendamento, painel, Google Agenda). 
    - **Ou criar outro site:** _Add new site_ → _Import an existing project_ → GitHub → `mindlyestudos`.
 3. **Configurações do build** (na mesma tela):
    - _Branch to deploy_: a branch onde está o código (`main`, se ele já tiver sido juntado nela);
-   - _Base directory_: `studiorr-site`;
-   - _Build command_ e _Publish directory_: deixe como o Netlify sugerir (`npm run build` e `.next`; o `netlify.toml` já informa).
+   - _Base directory_, _Build command_ e _Publish directory_: podem ficar em branco ou como o Netlify sugerir. O arquivo `netlify.toml` na raiz do repositório já diz ao Netlify que o site está na pasta `studiorr-site`.
 4. **Variáveis de ambiente.** Em _Site configuration_ → _Environment variables_, cadastre as variáveis da tabela abaixo. As três primeiras são obrigatórias. Depois, em _Deploys_, clique em **Trigger deploy**.
 5. **Domínio.** Em _Domain management_, aponte `studiorrnails.com.br` (ou use o endereço `.netlify.app` por enquanto).
 
