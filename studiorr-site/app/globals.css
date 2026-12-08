@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@source "../lib";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─────────────────────────────────────────────── Studio RR · design tokens */
+:root {
+  --ivory: #f8f3ee;
+  --porcelain: #fcf9f6;
+  --cream: #efe5da;
+  --sand: #e2d1bf;
+  --blush: #ecd3c9;
+  --rose: #c48f84;
+  --rose-deep: #a26a60;
+  --gold: #b08a55;
+  --gold-light: #d8bd8c;
+  --espresso: #241915;
+  --cocoa: #4a3630;
+  --taupe: #7b6760;
+
+  --radius: 1rem;
+  --background: var(--ivory);
+  --foreground: var(--espresso);
+  --card: var(--porcelain);
+  --card-foreground: var(--espresso);
+  --popover: var(--porcelain);
+  --popover-foreground: var(--espresso);
+  --primary: var(--espresso);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--porcelain);
+  --secondary-foreground: var(--espresso);
+  --muted: var(--cream);
+  --muted-foreground: var(--taupe);
+  --accent: var(--blush);
+  --accent-foreground: var(--espresso);
+  --destructive: #b4452f;
+  --border: color-mix(in oklab, var(--espresso) 12%, transparent);
+  --input: color-mix(in oklab, var(--espresso) 16%, transparent);
+  --ring: var(--gold);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-ivory: var(--ivory);
+  --color-porcelain: var(--porcelain);
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-blush: var(--blush);
+  --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-espresso: var(--espresso);
+  --color-cocoa: var(--cocoa);
+  --color-taupe: var(--taupe);
+  --color-whatsapp: #1fa855;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", ui-serif, Georgia, serif;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --animate-marquee: marquee var(--marquee-duration, 38s) linear infinite;
+  --animate-shimmer: shimmer 2.6s var(--ease-in-out-soft) infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes shimmer {
+    0% { background-position: 150% 0; }
+    100% { background-position: -50% 0; }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--rose) 45%, transparent);
+    color: var(--espresso);
+  }
+  h1, h2, h3, .font-serif {
+    font-optical-sizing: auto;
+  }
+}
+
+/* Lenis (rolagem suave) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Estado inicial das animações: só esconde quando o JS está ativo (classe .js no <html>). */
+html.js [data-reveal]:not([data-reveal-done]) { opacity: 0; }
+html.js [data-split]:not([data-split-done]) { opacity: 0; }
+html.js [data-stagger]:not([data-stagger-done]) > * { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal], html.js [data-split], html.js [data-stagger] > * { opacity: 1 !important; }
+}
+
+/* Textura de grão sutil para dar acabamento "papel" às seções claras */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .18  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.text-gradient-gold {
+  background: linear-gradient(100deg, #8c6a3e 0%, #d8bd8c 38%, #b08a55 62%, #e9d3ab 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shine {
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Linha decorativa com losango */
+.ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  width: 2.5rem;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+/* Arco (moldura característica do studio) */
+.arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}
+
+/* Barra de rolagem discreta no painel */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--espresso) 25%, transparent) transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
