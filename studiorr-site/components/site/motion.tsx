@@ -5,7 +5,11 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
-if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+  // No celular a barra do navegador some e volta ao rolar: isso não deve recalcular as animações.
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 const LenisContext = React.createContext<React.RefObject<Lenis | null> | null>(null);
 
@@ -17,18 +21,30 @@ export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * Celular/tablet (toque). Neles a rolagem é nativa e não usamos efeitos presos à
+ * rolagem (parallax com scrub): no iPhone o JavaScript chega um quadro atrasado e
+ * o efeito "treme". As animações de entrada (por tempo) continuam.
+ */
+export function isTouchDevice() {
+  return typeof window !== "undefined" && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+}
+
 /** Rolagem suave global (Lenis) sincronizada com o GSAP ScrollTrigger. */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = React.useRef<Lenis | null>(null);
 
   React.useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true });
+    // Lenis só no computador (mouse/trackpad). No toque, a rolagem nativa é a mais fluida.
+    const lenis = prefersReducedMotion() || isTouchDevice() ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true });
     lenisRef.current = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    let tick: ((time: number) => void) | null = null;
+    if (lenis) {
+      lenis.on("scroll", ScrollTrigger.update);
+      tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     // Links âncora (#servicos, #agendar…) com rolagem suave e compensação do header.
     const onClick = (e: MouseEvent) => {
@@ -39,15 +55,16 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       const target = document.querySelector(hash);
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: -72, duration: 1.4 });
+      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -72, duration: 1.4 });
+      else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 72, behavior: prefersReducedMotion() ? "auto" : "smooth" });
       history.replaceState(null, "", hash);
     };
     document.addEventListener("click", onClick);
 
     return () => {
       document.removeEventListener("click", onClick);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      if (tick) gsap.ticker.remove(tick);
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, []);
@@ -84,7 +101,6 @@ function splitWords(el: HTMLElement) {
           outer.style.marginBottom = "-0.08em";
           const inner = document.createElement("span");
           inner.style.display = "inline-block";
-          inner.style.willChange = "transform";
           inner.dataset.word = "";
           inner.textContent = part;
           outer.appendChild(inner);
@@ -203,7 +219,7 @@ export function ScrollAnimations() {
         });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((el) => {
+      if (!isTouchDevice()) gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((el) => {
         const speed = Number(el.dataset.speed) || 0.9;
         gsap.fromTo(
           el,
@@ -235,10 +251,22 @@ export function ScrollAnimations() {
 
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
-    const ro = new ResizeObserver(() => ScrollTrigger.refresh());
+    let size = "";
+    let timer = 0;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      const next = `${Math.round(width)}x${Math.round(height)}`;
+      if (next === size) return;
+      const first = !size;
+      size = next;
+      if (first) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, 250);
+    });
     ro.observe(document.body);
     return () => {
       window.removeEventListener("load", refresh);
+      window.clearTimeout(timer);
       ro.disconnect();
       ctx.revert();
     };

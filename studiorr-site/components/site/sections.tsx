@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { BookButton } from "./booking";
 import { InstagramIcon, WhatsAppIcon, GoogleIcon } from "./icons";
 import { Logo, Monogram } from "./logo";
+import { MapEmbed } from "./map-embed";
 import { OpeningHours } from "./opening-hours";
 import { BUSINESS, DEFAULT_WHATSAPP_MESSAGE, whatsappLink } from "@/lib/business";
 
@@ -315,19 +316,12 @@ export function Visit() {
           </div>
         </div>
         <div data-reveal="clip" className="relative min-h-[26rem] overflow-hidden rounded-[2rem] border border-espresso/10 shadow-[0_40px_90px_-50px_rgba(36,25,21,.6)] lg:min-h-full">
-          <iframe
-            title="Mapa do Studio RR"
-            src={BUSINESS.mapsEmbed}
-            className="absolute inset-0 size-full border-0 [filter:grayscale(.35)_sepia(.18)_contrast(1.02)]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
+          <MapEmbed />
           <a
             href={BUSINESS.mapsUrl}
             target="_blank"
             rel="noopener"
-            className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-ivory/95 px-4 py-2.5 text-sm font-semibold shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5"
+            className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-ivory px-4 py-2.5 text-sm font-semibold shadow-lg transition-transform hover:-translate-y-0.5"
           >
             <MapPin className="size-4 text-gold" /> Abrir no Google Maps
           </a>
@@ -485,8 +479,8 @@ export function Footer() {
           <p>
             © {year} {BUSINESS.legalName} · CNPJ {BUSINESS.cnpj}
           </p>
-          <a href="/admin" className="text-ivory/40 transition-colors hover:text-ivory/80">
-            Área da profissional
+          <a href="/admin" className="text-ivory/60 underline-offset-4 transition-colors hover:text-ivory hover:underline">
+            Área da profissional (painel)
           </a>
         </div>
       </div>

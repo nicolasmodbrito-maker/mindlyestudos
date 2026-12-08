@@ -25,7 +25,7 @@ const LAYERS = [
 function BackLayer() {
   const arches = Array.from({ length: 9 }, (_, i) => i);
   return (
-    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" className="parallax__layer-img" aria-hidden>
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" className="parallax__svg" aria-hidden>
       <defs>
         <radialGradient id="rr-pearl" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#fffaf4" />
@@ -62,7 +62,7 @@ function BackLayer() {
 
 function MidLayer() {
   return (
-    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" className="parallax__layer-img" aria-hidden>
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" className="parallax__svg" aria-hidden>
       <defs>
         <linearGradient id="rr-silk-a" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#efd2c6" />
@@ -96,7 +96,7 @@ function MidLayer() {
 
 function FrontLayer() {
   return (
-    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" className="parallax__layer-img" aria-hidden>
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" className="parallax__svg" aria-hidden>
       <defs>
         <linearGradient id="rr-front" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#3b2a25" />
@@ -135,7 +135,10 @@ export function ParallaxComponent({
     if (!root || !triggerElement) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // No toque as camadas ficam paradas: parallax preso à rolagem treme no iPhone.
+    const scrub = !window.matchMedia("(hover: none), (pointer: coarse)").matches;
     const ctx = gsap.context(() => {
+      if (scrub) {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: triggerElement,
@@ -155,6 +158,7 @@ export function ParallaxComponent({
           idx === 0 ? undefined : "<",
         );
       });
+      }
 
       // Título "acende" ao entrar.
       gsap.from(root.querySelectorAll("[data-parallax-title] > *"), {
@@ -177,9 +181,11 @@ export function ParallaxComponent({
         .parallax__visuals{position:absolute;inset:0;height:120%;overflow:hidden;
           background:linear-gradient(180deg,#f8f3ee 0%,#f5e6dc 38%,#efd3c6 70%,#e8c4b6 100%)}
         .parallax__layers{position:absolute;inset:0;overflow:hidden}
-        .parallax__layer-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+        .parallax__layer-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+        .parallax__svg{position:absolute;inset:0;width:100%;height:100%}
         .parallax__layer-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-          padding-bottom:16vh;will-change:transform;text-align:center}
+          padding-bottom:16vh;text-align:center}
+        @media (hover:hover) and (pointer:fine){.parallax__layer-img,.parallax__layer-title{will-change:transform}}
         .parallax__fade{position:absolute;left:0;right:0;bottom:0;height:22%;
           background:linear-gradient(to bottom,transparent,#241915 88%);pointer-events:none}
         .parallax__black-line-overflow{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#241915;z-index:20}

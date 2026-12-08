@@ -85,20 +85,41 @@ export const Component = ({
 }) => {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Fora da tela (ou com a aba escondida) o carrossel para: a troca de foto em
+  // canvas é pesada e travava a rolagem no resto da página.
+  const [onScreen, setOnScreen] = useState(true);
   const rootRef = useRef<HTMLElement>(null);
+  const running = !paused && onScreen;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let inView = true;
+    const update = () => setOnScreen(inView && document.visibilityState === "visible");
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    }, { threshold: 0.2 });
+    io.observe(root);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
 
   const step = (by: number) =>
     setActive((index) => (index + by + slides.length) % slides.length);
 
   useEffect(() => {
-    if (paused) return;
+    if (!running) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(
       () => setActive((active + 1) % slides.length),
       INTERVAL,
     );
     return () => window.clearTimeout(timer);
-  }, [active, paused, slides.length]);
+  }, [active, running, slides.length]);
 
   // Entrada: a foto "respira", o texto sobe e o card desliza.
   useLayoutEffect(() => {
@@ -111,7 +132,8 @@ export const Component = ({
         .from("[data-hero-in]", { y: 46, autoAlpha: 0, duration: 1.4, stagger: 0.09 }, 0.35)
         .from("[data-hero-card]", { x: 60, autoAlpha: 0, duration: 1.5 }, 0.6)
         .from("[data-hero-ui]", { autoAlpha: 0, duration: 1 }, 1);
-      // Parallax suave ao rolar para fora do hero.
+      // Parallax suave ao rolar para fora do hero (só com mouse: no toque ele treme).
+      if (window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
       gsap.to("[data-hero-media]", {
         yPercent: 12,
         ease: "none",
@@ -148,7 +170,7 @@ export const Component = ({
         className="absolute inset-0 overflow-hidden lg:left-auto lg:w-[56%] lg:[mask-image:linear-gradient(to_right,transparent,#000_22%)]"
         aria-hidden={false}
       >
-        <div data-hero-media className="absolute inset-0 will-change-transform">
+        <div data-hero-media className="absolute inset-0">
           <PixelFade
             active={active}
             duration={FADE}
@@ -197,7 +219,7 @@ export const Component = ({
 
         <div
           data-hero-card
-          className="group flex overflow-hidden rounded-[1.4rem] bg-ivory/95 text-foreground shadow-[0_30px_80px_-30px_rgba(0,0,0,.6)] backdrop-blur max-lg:max-w-md md:w-80 md:shrink-0 md:flex-col"
+          className="group flex overflow-hidden rounded-[1.4rem] bg-ivory/95 text-foreground shadow-[0_30px_80px_-30px_rgba(0,0,0,.6)] max-lg:max-w-md md:w-80 md:shrink-0 md:flex-col"
         >
           <div className="relative w-28 shrink-0 overflow-hidden md:aspect-[0.82] md:w-full">
             <PixelFade
@@ -330,11 +352,11 @@ export const Component = ({
             >
               <span className="relative block h-[3px] w-7 overflow-hidden rounded-full bg-white/30">
                 <span
-                  key={index === active && !paused ? `run-${active}` : "idle"}
+                  key={index === active && running ? `run-${active}` : "idle"}
                   className="absolute inset-y-0 left-0 rounded-full bg-gold-light"
                   style={{
                     width: index === active ? "100%" : "0%",
-                    animation: index === active && !paused ? `rr-progress ${INTERVAL}ms linear` : undefined,
+                    animation: index === active && running ? `rr-progress ${INTERVAL}ms linear` : undefined,
                   }}
                 />
               </span>
@@ -430,9 +452,10 @@ const PixelFade = ({ media, active, duration, cellSize }: PixelFadeProps) => {
       return;
     }
 
+    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
     const ratio = Math.min(
       window.devicePixelRatio,
-      2,
+      touch ? 1.5 : 2,
       Math.max(1600 / canvas.clientWidth, 0.75),
     );
     const width = Math.round(canvas.clientWidth * ratio);

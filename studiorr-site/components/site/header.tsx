@@ -61,8 +61,13 @@ export function SiteHeader() {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow,backdrop-filter] duration-500 ease-[var(--ease-out-expo)]",
-          scrolled && !open ? "bg-ivory/80 shadow-[0_1px_0_rgba(36,25,21,.08)] backdrop-blur-xl" : "bg-transparent",
+          "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
+          // Desfoque de fundo só no computador: no celular ele é refeito a cada quadro da rolagem.
+          open
+            ? "bg-ivory"
+            : scrolled
+              ? "bg-ivory/95 shadow-[0_1px_0_rgba(36,25,21,.08)] lg:bg-ivory/80 lg:backdrop-blur-xl"
+              : "bg-transparent",
           hidden && !open ? "-translate-y-full" : "translate-y-0",
         )}
       >
@@ -117,14 +122,15 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Menu mobile em tela cheia */}
+      {/* Menu mobile em tela cheia: rola se não couber e fica acima da barra de agendamento. */}
       <div
         ref={menuRef}
         className={cn(
-          "fixed inset-0 z-40 flex flex-col bg-ivory px-6 pt-28 pb-10 transition-[clip-path] duration-700 ease-[var(--ease-out-expo)] lg:hidden",
+          "fixed inset-0 z-[45] flex flex-col overflow-y-auto overscroll-contain bg-ivory px-6 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] transition-[clip-path] duration-700 ease-[var(--ease-out-expo)] lg:hidden",
           open ? "[clip-path:circle(150%_at_100%_0%)]" : "pointer-events-none [clip-path:circle(0%_at_100%_0%)]",
         )}
         aria-hidden={!open}
+        inert={!open}
       >
         <nav className="flex flex-col" aria-label="Menu">
           {NAV.map((n, i) => (
@@ -133,7 +139,7 @@ export function SiteHeader() {
                 data-menu-item
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className="flex items-baseline justify-between py-4 font-serif text-[2.1rem] leading-none text-espresso"
+                className="flex items-baseline justify-between py-3.5 font-serif text-[1.9rem] leading-none text-espresso [@media(max-height:740px)]:py-2.5 [@media(max-height:740px)]:text-[1.6rem]"
               >
                 {n.label}
                 <span className="font-sans text-xs text-taupe">0{i + 1}</span>
@@ -141,7 +147,7 @@ export function SiteHeader() {
             </div>
           ))}
         </nav>
-        <div className="mt-auto grid gap-3" data-menu-item>
+        <div className="mt-auto grid gap-3 pt-8" data-menu-item>
           <BookButton size="lg" onClick={() => setOpen(false)}>
             <CalendarHeart /> Agendar online
           </BookButton>
@@ -188,7 +194,7 @@ export function FloatingCta() {
       </a>
       <div
         className={cn(
-          "fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-full bg-espresso/92 p-1.5 shadow-[0_20px_50px_-15px_rgba(36,25,21,.7)] backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out-expo)] sm:hidden",
+          "fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-full bg-espresso p-1.5 shadow-[0_20px_50px_-15px_rgba(36,25,21,.7)] transition-[transform,opacity] duration-500 ease-[var(--ease-out-expo)] sm:hidden",
           "pb-[max(0.375rem,env(safe-area-inset-bottom))]",
           show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0",
         )}

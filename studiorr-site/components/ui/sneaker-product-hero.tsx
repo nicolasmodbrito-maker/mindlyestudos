@@ -272,7 +272,8 @@ export default function SneakerProductHero({
     const wrap = floatRef.current
     const floor = floorRef.current
     const root = rootRef.current
-    if (!wrap || !floor || !root || prefersReduced()) return
+    // No toque, sem flutuar: o efeito fica sempre ligado e pesa na rolagem.
+    if (!wrap || !floor || !root || prefersReduced() || window.matchMedia("(hover: none), (pointer: coarse)").matches) return
     const tl = gsap.timeline({ repeat: -1, yoyo: true, defaults: { duration: 2.6, ease: "sine.inOut" } })
     tl.to(wrap, { y: "-1.1cqw" }, 0).to(floor, { scaleX: 0.88, opacity: 0.65 }, 0)
     if (reflectWrapRef.current) tl.to(reflectWrapRef.current, { y: "1.1cqw" }, 0)
