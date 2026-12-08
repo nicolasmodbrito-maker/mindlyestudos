@@ -23,14 +23,14 @@ O painel fica em http://localhost:3000/admin; em desenvolvimento a senha é `stu
 
 O site tem uma parte que roda no servidor (agendamento, painel, Google Agenda). Por isso **não dá para arrastar a pasta** para o Netlify, como se faz com sites simples. Ele precisa ser ligado ao GitHub, e o Netlify cuida do resto.
 
-1. **Banco de dados.** Crie uma conta gratuita no [Neon](https://neon.tech), crie um projeto (região São Paulo, se houver) e copie a _connection string_ (começa com `postgresql://`).
-2. **Ligue o repositório.** No Netlify:
+1. **Banco de dados.** Crie uma conta gratuita no [Neon](https://neon.tech), crie um projeto na região **AWS US East 2 (Ohio)**, a mesma dos servidores do Netlify (fica mais rápido), e copie a _connection string_ (começa com `postgresql://`).
+2. **Ligue o repositório.** No Netlify (no painel novo, abra o app → _Manage_ e use a busca: `repo`, `branch`, `environment`):
    - **Usar o site que já existe** (mantém o endereço atual): abra o site → _Site configuration_ → _Build & deploy_ → _Link repository_ (ou _Manage repository_) → GitHub → `mindlyestudos`.
    - **Ou criar outro site:** _Add new site_ → _Import an existing project_ → GitHub → `mindlyestudos`.
 3. **Configurações do build** (na mesma tela):
    - _Branch to deploy_: a branch onde está o código (`main`, se ele já tiver sido juntado nela);
    - _Base directory_, _Build command_ e _Publish directory_: podem ficar em branco ou como o Netlify sugerir. O arquivo `netlify.toml` na raiz do repositório já diz ao Netlify que o site está na pasta `studiorr-site`.
-4. **Variáveis de ambiente.** Em _Site configuration_ → _Environment variables_, cadastre as variáveis da tabela abaixo. As três primeiras são obrigatórias. Depois, em _Deploys_, clique em **Trigger deploy**.
+4. **Variáveis de ambiente.** Em _Site configuration_ → _Environment variables_, cadastre as variáveis da tabela abaixo. As três primeiras são obrigatórias. Depois, em _Deploys_ (no painel novo: _Activity_ → _Deploys_), clique em **Trigger deploy**.
 5. **Domínio.** Em _Domain management_, aponte `studiorrnails.com.br` (ou use o endereço `.netlify.app` por enquanto).
 
 O resumo diário das 7h30 já está pronto para o Netlify (`netlify/functions/resumo-diario.mts`). Ele só precisa de `CRON_SECRET` e `APP_URL`.
