@@ -35,11 +35,16 @@ O site tem uma parte que roda no servidor (agendamento, painel, Google Agenda). 
 
 O resumo diário das 7h30 já está pronto para o Netlify (`netlify/functions/resumo-diario.mts`). Ele só precisa de `CRON_SECRET` e `APP_URL`.
 
-## Publicar na Vercel (alternativa)
+## Publicar na Vercel
 
-1. Crie o banco (Neon, Supabase ou pelo Marketplace da Vercel).
-2. Importe o repositório com `studiorr-site` como _Root Directory_.
-3. Cadastre as mesmas variáveis e faça o deploy. O resumo diário usa o `vercel.json`.
+1. Entre em vercel.com com a conta do GitHub → **Add New → Project** → importe `mindlyestudos`
+   (se ele não aparecer, use _Adjust GitHub App Permissions_ e libere o repositório).
+2. Em **Root Directory**, toque em _Edit_ e escolha `studiorr-site`.
+3. Em **Environment Variables**, cadastre `ADMIN_PASSWORD` e `SESSION_SECRET` e toque em **Deploy**.
+4. Banco: no projeto, **Storage → Create Database → Neon** (plano Free, região sugerida) → _Connect_.
+   Depois, em **Deployments**, abra o menu do último deploy e escolha **Redeploy**.
+
+O resumo diário usa o `vercel.json`. Pelas regras da Vercel, o plano grátis (Hobby) é para uso não comercial; para um negócio, o plano indicado é o Pro.
 
 ## Variáveis de ambiente
 

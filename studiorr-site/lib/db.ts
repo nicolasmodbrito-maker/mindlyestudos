@@ -21,8 +21,9 @@ const g = globalThis as unknown as {
 };
 
 async function createExecutor(): Promise<Executor> {
-  // DATABASE_URL (Neon, Supabase…) ou o banco do próprio Netlify (Netlify Database).
-  const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL;
+  // DATABASE_URL (Neon, Supabase…), POSTGRES_URL (banco criado pela Vercel) ou o banco do próprio Netlify.
+  const url =
+    process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL;
   if (url) {
     const { default: postgres } = await import("postgres");
     const sql = postgres(url, {
