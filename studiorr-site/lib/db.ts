@@ -20,16 +20,45 @@ const g = globalThis as unknown as {
   __rrSchema?: Promise<void>;
 };
 
-async function createExecutor(): Promise<Executor> {
-  // DATABASE_URL (Neon, Supabase…), POSTGRES_URL (banco criado pela Vercel) ou o banco do próprio Netlify.
-  const url =
+/** Endereço do banco: DATABASE_URL, o que a Vercel cria ao ligar um banco (mesmo com prefixo) ou o do Netlify. */
+export function databaseUrl(): string | undefined {
+  const direct =
     process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL;
+  if (direct) return direct;
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value && /(?:^|_)(?:DATABASE_URL|POSTGRES_URL)$/.test(key) && /^postgres(?:ql)?:\/\//.test(value)) return value;
+  }
+  return undefined;
+}
+
+/** Na hospedagem (Vercel/Netlify) o banco é obrigatório; no computador há o banco local. */
+export function databaseMissing() {
+  return !databaseUrl() && !!(process.env.VERCEL || process.env.NETLIFY || process.env.SITE_ID);
+}
+
+/** Testa o banco sem expor senhas: "ok", "missing" ou a mensagem de erro (sem o endereço). */
+export async function databaseStatus(): Promise<{ state: "ok" | "missing" | "error"; message?: string }> {
+  if (databaseMissing()) return { state: "missing" };
+  try {
+    await query("select 1 as ok");
+    return { state: "ok" };
+  } catch (err) {
+    const message = String((err as Error)?.message ?? err)
+      .replace(/postgres(?:ql)?:\/\/\S+/gi, "[endereço do banco]")
+      .slice(0, 200);
+    return { state: "error", message };
+  }
+}
+
+async function createExecutor(): Promise<Executor> {
+  const url = databaseUrl();
   if (url) {
     const { default: postgres } = await import("postgres");
     const sql = postgres(url, {
       max: 5,
       prepare: false, // compatível com poolers (pgbouncer / Supabase / Neon)
       idle_timeout: 20,
+      onnotice: () => {}, // "já existe, pulando" do CREATE TABLE IF NOT EXISTS
       types: {
         // devolve bigint como number
         bigint: postgres.BigInt,
@@ -76,11 +105,16 @@ async function createExecutor(): Promise<Executor> {
 }
 
 function executor() {
-  g.__rrDb ??= createExecutor();
+  g.__rrDb ??= createExecutor().catch((err) => {
+    g.__rrDb = undefined; // tenta de novo na próxima consulta
+    throw err;
+  });
   return g.__rrDb;
 }
 
+// Tudo num só comando = uma transação; a trava evita que dois servidores criem as tabelas ao mesmo tempo.
 const SCHEMA = /* sql */ `
+SELECT pg_advisory_xact_lock(727200);
 CREATE TABLE IF NOT EXISTS services (
   id SERIAL PRIMARY KEY,
   category TEXT NOT NULL,

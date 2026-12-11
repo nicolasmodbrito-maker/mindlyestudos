@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth";
+import { requirePanel } from "@/lib/auth";
 import { listServices } from "@/lib/data";
 import { PageHeader } from "@/components/admin/shell";
 import { ServicesView } from "@/components/admin/services-view";
@@ -6,7 +6,7 @@ import { ServicesView } from "@/components/admin/services-view";
 export const metadata = { title: "Serviços" };
 
 export default async function ServicesPage() {
-  await requireAdmin();
+  await requirePanel();
   const services = await listServices();
   return (
     <>

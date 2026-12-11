@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Globe, Search } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requirePanel } from "@/lib/auth";
 import { getBooking, listBookings, type Booking } from "@/lib/data";
 import { fmtDuration, fmtLongDate, fmtTime, todayLocal, zonedParts, addDays } from "@/lib/time";
 import { formatPhone } from "@/lib/phone";
@@ -38,7 +38,7 @@ async function load(tab: Tab, q?: string) {
 }
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireAdmin();
+  await requirePanel();
   const sp = await searchParams;
   const tab = (TABS.find((t) => t.id === sp.tab)?.id ?? "proximos") as Tab;
   const q = typeof sp.q === "string" && sp.q.trim() ? sp.q.trim().slice(0, 60) : undefined;

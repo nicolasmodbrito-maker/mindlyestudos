@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { BellRing, CalendarCheck2, CalendarOff, Clock, KeyRound, Link2, Settings2, Smartphone } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requirePanel } from "@/lib/auth";
 import { getSettings, listPushSubscriptions, listUpcomingBlocks } from "@/lib/data";
 import { appUrl, getGoogleSettings, googleConfigured } from "@/lib/google";
 import { pushConfigured } from "@/lib/push";
@@ -21,7 +21,7 @@ const FLASH: Record<string, { tone: "ok" | "error" | "info"; text: string }> = {
 };
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireAdmin();
+  await requirePanel();
   const sp = await searchParams;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3000"}`;

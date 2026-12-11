@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requirePanel } from "@/lib/auth";
 import { getSettings, listBlocks, listBookings } from "@/lib/data";
 import { getGoogleSettings, googleBusy } from "@/lib/google";
 import { dayIsOpen } from "@/lib/availability";
@@ -14,7 +14,7 @@ export const metadata = { title: "Agenda" };
 const monthFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "numeric", month: "long" });
 
 export default async function AgendaPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireAdmin();
+  await requirePanel();
   const sp = await searchParams;
   const today = todayLocal();
   const anchor = typeof sp.d === "string" && isValidDate(sp.d) ? sp.d : today;

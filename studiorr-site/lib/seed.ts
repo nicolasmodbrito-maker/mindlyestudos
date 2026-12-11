@@ -38,16 +38,16 @@ export const SEED_SERVICES: { category: string; name: string; description: strin
 ];
 
 export async function seedIfEmpty(db: Executor) {
-  const [{ count }] = await db.query<{ count: number }>("SELECT COUNT(*)::int AS count FROM services");
-  if (Number(count) === 0) {
-    let sort = 0;
-    for (const s of SEED_SERVICES) {
-      await db.query(
-        "INSERT INTO services (category, name, description, duration_min, sort) VALUES ($1, $2, $3, $4, $5)",
-        [s.category, s.name, s.description, s.duration, sort++],
-      );
-    }
-  }
+  // Um só comando (uma transação) com trava: se dois servidores ligarem juntos, os serviços não duplicam.
+  const lit = (v: string) => `'${v.replace(/'/g, "''")}'`;
+  const rows = SEED_SERVICES.map(
+    (s, i) => `(${lit(s.category)}, ${lit(s.name)}, ${lit(s.description)}, ${Math.round(s.duration)}, ${i})`,
+  ).join(",\n");
+  await db.exec(`SELECT pg_advisory_xact_lock(727201);
+INSERT INTO services (category, name, description, duration_min, sort)
+SELECT v.category, v.name, v.description, v.duration_min, v.sort
+FROM (VALUES ${rows}) AS v(category, name, description, duration_min, sort)
+WHERE NOT EXISTS (SELECT 1 FROM services);`);
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     await db.query("INSERT INTO settings (key, value) VALUES ($1, $2::jsonb) ON CONFLICT (key) DO NOTHING", [
       key,

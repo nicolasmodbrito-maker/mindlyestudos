@@ -13,7 +13,7 @@ import {
   KeyRound,
   Sparkles,
 } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requirePanel } from "@/lib/auth";
 import { getSettings, listActivity, listBookings, listPushSubscriptions, type Booking } from "@/lib/data";
 import { getGoogleSettings, googleConfigured } from "@/lib/google";
 import { pushConfigured } from "@/lib/push";
@@ -45,7 +45,7 @@ function ago(iso: string) {
 }
 
 export default async function Dashboard() {
-  await requireAdmin();
+  await requirePanel();
   const now = new Date();
   const today = todayLocal(now);
   const dayStart = zonedToUtc(today, "00:00");

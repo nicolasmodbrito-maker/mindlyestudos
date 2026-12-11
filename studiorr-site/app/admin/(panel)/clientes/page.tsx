@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requirePanel } from "@/lib/auth";
 import { listCustomers } from "@/lib/data";
 import { PageHeader } from "@/components/admin/shell";
 import { CustomersView } from "@/components/admin/customers-view";
@@ -7,7 +7,7 @@ import { CustomersView } from "@/components/admin/customers-view";
 export const metadata = { title: "Clientes" };
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireAdmin();
+  await requirePanel();
   const sp = await searchParams;
   const q = typeof sp.q === "string" && sp.q.trim() ? sp.q.trim().slice(0, 60) : undefined;
   const customers = await listCustomers(q);
