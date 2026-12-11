@@ -1,0 +1,7 @@
+# Netlify: ao criar o site, use "saborretro-site" como Base directory.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
