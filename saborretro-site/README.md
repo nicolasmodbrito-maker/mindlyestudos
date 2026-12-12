@@ -39,6 +39,14 @@ Sem banco, o site entra no **modo demonstração**: a senha do painel é **`demo
 
 **Netlify:** em **Base directory** coloque `saborretro-site` (o `netlify.toml` já está pronto). O Netlify DB funciona direto; outro Postgres vai na `DATABASE_URL`.
 
+### Prévia dentro do Claude (sem hospedagem)
+
+```bash
+npm run demo:claude
+```
+
+Gera em `demo-claude/dist/` uma página única com o site e o painel em modo demonstração (sem login, sem servidor, dados só no navegador e com o selo "Protótipo"), pronta para publicar como artefato no Claude. Ela usa os mesmos componentes do site; o painel abre pelo link "Área do dono" no rodapé.
+
 ## Variáveis de ambiente
 
 Nenhuma é obrigatória para testar. Modelo em [`.env.example`](.env.example).
@@ -81,6 +89,7 @@ app/api/              rotas de pedidos, regras e IA
 components/site/      seções do site
 components/admin/     telas do painel
 components/ui/        reading-morph-card.tsx (cartão do Instagram, adaptado do 21st.dev)
+demo-claude/          prévia de página única para o Claude (npm run demo:claude)
 lib/                  regras de preço, cálculo, mensagens, validação
 lib/server/           banco, login, chamada ao Claude
 proxy.ts              protege /admin e /api/admin

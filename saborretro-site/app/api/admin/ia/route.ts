@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import * as z from "zod";
 import { esquemaNovoPedido } from "@/lib/pedidos";
 import { modoDados } from "@/lib/server/ambiente";
 import { estaLogado } from "@/lib/server/auth";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import type { Regras } from "./tipos";
 import { completarRegras } from "./regras-padrao";
 

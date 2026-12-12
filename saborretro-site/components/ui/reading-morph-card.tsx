@@ -44,6 +44,8 @@ export interface ReadingMorphCardProps {
   scenes?: ReadingScene[]
   resumeLabel?: string
   onResume?: () => void
+  /** Endereço do botão: com ele, o botão vira um link de verdade (abre em outra aba). */
+  resumeHref?: string
   /** Força uma face: true = clara, false = escura. Sem valor = mouse/foco/toque. */
   open?: boolean
   /** Largura do cartão; nunca passa da largura do contêiner. */
@@ -162,7 +164,7 @@ const css =
   ".rmc-dot{width:16px;height:16px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}" +
   ".rmc-dot::before{content:'';width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.45);transition:background-color .3s}" +
   ".rmc-dot[aria-current=true]::before{background:#fff}" +
-  ".rmc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:hidden;background:none;z-index:3}" +
+  ".rmc-btn{position:absolute;left:0;top:0;border:0;padding:0;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;line-height:1;white-space:nowrap;display:grid;place-items:center;overflow:hidden;background:none;color:inherit;text-decoration:none;z-index:3}" +
   ".rmc-btn>.rmc-glass{position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 1px 0 rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}" +
   ".rmc-btn>.rmc-solid{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#f6f6f5 0%,#dedede 100%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.06)}" +
   ".rmc-btn>.rmc-bl{position:absolute;inset:0;display:grid;place-items:center}.rmc-btn>.rmc-bl-l{color:#fbfaf8}.rmc-btn>.rmc-bl-d{color:#151517}" +
@@ -178,7 +180,7 @@ type Live = {
   ctl: HTMLDivElement | null
   title: HTMLDivElement | null
   author: HTMLDivElement | null
-  btn: HTMLButtonElement | null
+  btn: HTMLElement | null
   btnShadow: HTMLDivElement | null
   glass: HTMLSpanElement | null
   solid: HTMLSpanElement | null
@@ -198,6 +200,7 @@ export default function ReadingMorphCard({
   scenes = DEFAULT_SCENES,
   resumeLabel = "Ver mais",
   onResume,
+  resumeHref,
   open,
   width = "460px",
   height = "544px",
@@ -461,6 +464,14 @@ export default function ReadingMorphCard({
 
   // Os refs abaixo só guardam os elementos (são lidos nos efeitos e no laço de animação, nunca na renderização).
   const L = live.current
+  const botao = (
+    <>
+      <span className="rmc-glass" ref={(el) => { L.glass = el }} />
+      <span className="rmc-solid" ref={(el) => { L.solid = el }} />
+      <span className="rmc-bl rmc-bl-l" ref={(el) => { L.labelL = el }}>{resumeLabel}</span>
+      <span className="rmc-bl rmc-bl-d" ref={(el) => { L.labelD = el }} aria-hidden="true">{resumeLabel}</span>
+    </>
+  )
   const statBlock = (s: ReadingStat) => (
     <>
       <span className="rmc-sv">{s.value}</span>
@@ -599,18 +610,29 @@ export default function ReadingMorphCard({
         <div key={i} className="rmc-live rmc-div" ref={(el) => { L.dividers[i] = el }} style={{ width: 1, zIndex: 2 }} aria-hidden="true" />
       ))}
       <div className="rmc-btnshadow" ref={(el) => { L.btnShadow = el }} aria-hidden="true" />
-      <button
-        type="button"
-        className="rmc-btn"
-        ref={(el) => { L.btn = el }}
-        onClick={() => { if (onResume) onResume() }}
-        onPointerUp={stop}
-      >
-        <span className="rmc-glass" ref={(el) => { L.glass = el }} />
-        <span className="rmc-solid" ref={(el) => { L.solid = el }} />
-        <span className="rmc-bl rmc-bl-l" ref={(el) => { L.labelL = el }}>{resumeLabel}</span>
-        <span className="rmc-bl rmc-bl-d" ref={(el) => { L.labelD = el }} aria-hidden="true">{resumeLabel}</span>
-      </button>
+      {resumeHref ? (
+        <a
+          className="rmc-btn"
+          href={resumeHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          ref={(el) => { L.btn = el }}
+          onClick={() => { if (onResume) onResume() }}
+          onPointerUp={stop}
+        >
+          {botao}
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="rmc-btn"
+          ref={(el) => { L.btn = el }}
+          onClick={() => { if (onResume) onResume() }}
+          onPointerUp={stop}
+        >
+          {botao}
+        </button>
+      )}
     </div>
   )
 }

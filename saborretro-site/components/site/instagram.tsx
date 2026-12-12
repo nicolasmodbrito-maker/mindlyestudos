@@ -75,7 +75,7 @@ export function SecaoInstagram({ inicial, modo }: { inicial: DadosPublicos; modo
             stats={stats}
             scenes={CENAS}
             resumeLabel="Ver no Instagram"
-            onResume={() => window.open(SITE.instagram, "_blank", "noopener,noreferrer")}
+            resumeHref={SITE.instagram}
             width="460px"
             height="min(544px, 82svh)"
           />

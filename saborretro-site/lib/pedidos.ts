@@ -1,5 +1,5 @@
 /** Regras de negócio dos pedidos (usadas tanto no navegador quanto no servidor). */
-import { z } from "zod";
+import * as z from "zod";
 import type { AlteracaoPedido, NovoPedido, Pedido, StatusPedido } from "./tipos";
 import { novoId, reais, soDigitos } from "./formatar";
 import { TIPOS_EVENTO } from "./site";

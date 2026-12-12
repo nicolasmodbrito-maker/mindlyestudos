@@ -10,6 +10,7 @@ import { completarRegras, REGRAS_PADRAO } from "../regras-padrao";
 import { pedidosDeExemplo } from "../exemplos";
 import { calcularOrcamento } from "../precificacao";
 import { escreverMensagemLocal } from "../mensagem-local";
+import { armazenamento } from "./armazenamento";
 
 export type ModoDados = "banco" | "demo";
 
@@ -45,18 +46,14 @@ const K_SEMEADO = "saborretro:semeado:v1";
 
 function ler<T>(chave: string): T | null {
   try {
-    const s = localStorage.getItem(chave);
+    const s = armazenamento.ler(chave);
     return s ? (JSON.parse(s) as T) : null;
   } catch {
     return null;
   }
 }
 function gravar(chave: string, valor: unknown) {
-  try {
-    localStorage.setItem(chave, JSON.stringify(valor));
-  } catch {
-    throw new ErroLoja("O navegador não deixou salvar (modo anônimo ou armazenamento cheio).");
-  }
+  armazenamento.gravar(chave, JSON.stringify(valor));
 }
 
 let cacheLocal: Estado | null = null;
@@ -65,12 +62,10 @@ const ouvintesLocal = new Set<() => void>();
 function carregarLocal(): Estado {
   const regras = completarRegras(ler<Partial<Regras>>(K_REGRAS));
   let pedidos = ler<Pedido[]>(K_PEDIDOS) ?? [];
-  if (!localStorage.getItem(K_SEMEADO)) {
+  if (!armazenamento.ler(K_SEMEADO)) {
     pedidos = [...pedidos, ...pedidosDeExemplo(regras)];
-    try {
-      localStorage.setItem(K_PEDIDOS, JSON.stringify(pedidos));
-      localStorage.setItem(K_SEMEADO, "1");
-    } catch {}
+    gravar(K_PEDIDOS, pedidos);
+    armazenamento.gravar(K_SEMEADO, "1");
   }
   return { pedidos: ordenar(pedidos), regras };
 }
@@ -134,9 +129,9 @@ export const lojaLocal: Loja = {
     return nova;
   },
   async recomecar() {
-    localStorage.removeItem(K_REGRAS);
-    localStorage.removeItem(K_PEDIDOS);
-    localStorage.removeItem(K_SEMEADO);
+    armazenamento.apagar(K_REGRAS);
+    armazenamento.apagar(K_PEDIDOS);
+    armazenamento.apagar(K_SEMEADO);
     emitirLocal();
   },
   async removerExemplos() {
@@ -151,10 +146,7 @@ export const lojaLocal: Loja = {
 let regrasCruas: string | null | undefined;
 let regrasCache: Regras = REGRAS_PADRAO;
 export function regrasDaDemonstracao(): Regras {
-  let cru: string | null = null;
-  try {
-    cru = localStorage.getItem(K_REGRAS);
-  } catch {}
+  const cru = armazenamento.ler(K_REGRAS);
   if (cru !== regrasCruas) {
     regrasCruas = cru;
     try {
@@ -258,6 +250,7 @@ export interface Escrita {
 /** Pede a mensagem ao servidor (Claude, se configurado). Sem conexão, escreve aqui mesmo com o redator automático. */
 export async function escreverMensagem(pedido: Pedido, regras: Regras, opcoes: { valor?: number; variacao?: number; modo: ModoDados }): Promise<Escrita> {
   try {
+    if (process.env.NEXT_PUBLIC_SEM_SERVIDOR === "1") throw new Error("sem servidor");
     const r = await fetch("/api/admin/ia", {
       method: "POST",
       headers: { "content-type": "application/json" },
