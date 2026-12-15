@@ -47,6 +47,12 @@ npm run demo:claude
 
 Gera em `demo-claude/dist/` uma página única com o site e o painel em modo demonstração (sem login, sem servidor, dados só no navegador e com o selo "Protótipo"), pronta para publicar como artefato no Claude. Ela usa os mesmos componentes do site; o painel abre pelo link "Área do dono" no rodapé.
 
+```bash
+npm run demo:claude:retro
+```
+
+Gera em `demo-claude/dist-retro/` a mesma prévia em outra paleta, mais retrô (bege de papel antigo, marrom chocolate, caramelo e mostarda). As cores dessa opção ficam só em `demo-claude/retro/`: o site de verdade e a prévia original não mudam.
+
 ## Variáveis de ambiente
 
 Nenhuma é obrigatória para testar. Modelo em [`.env.example`](.env.example).
@@ -90,6 +96,7 @@ components/site/      seções do site
 components/admin/     telas do painel
 components/ui/        reading-morph-card.tsx (cartão do Instagram, adaptado do 21st.dev)
 demo-claude/          prévia de página única para o Claude (npm run demo:claude)
+demo-claude/retro/    paleta da opção em cores retrô (npm run demo:claude:retro)
 lib/                  regras de preço, cálculo, mensagens, validação
 lib/server/           banco, login, chamada ao Claude
 proxy.ts              protege /admin e /api/admin

@@ -41,6 +41,7 @@ yarn-error.log*
 next-env.d.ts
 /.data
 /demo-claude/dist
+/demo-claude/dist-retro
 !.env.example
 
 # A raiz do repositório (modelo Python) ignora "lib/": aqui ela é código do site.

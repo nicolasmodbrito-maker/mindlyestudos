@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "demo:claude": "node demo-claude/construir.mjs"
+    "demo:claude": "node demo-claude/construir.mjs",
+    "demo:claude:retro": "node demo-claude/construir.mjs --retro"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

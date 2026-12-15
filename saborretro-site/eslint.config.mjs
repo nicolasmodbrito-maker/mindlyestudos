@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Versão de uma página só gerada por `npm run demo:claude`
     "demo-claude/dist/**",
+    "demo-claude/dist-retro/**",
   ]),
 ]);
 

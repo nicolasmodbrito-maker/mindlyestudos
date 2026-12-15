@@ -1,0 +1,137 @@
+/*
+ * Cores retrô (bege e marrom) da prévia retrô. Entra depois do app.css e só nessa prévia:
+ * troca as cores da marca, os brilhos rosa e os gradientes coloridos por bege, marrom, caramelo e mostarda.
+ */
+
+/* ───────────────────────────── cores da marca */
+:root {
+  --color-creme: #f3e8d5;
+  --color-creme-2: #e9dbc0;
+  --color-papel: #faf2e3;
+  --color-cacau: #2e1c12;
+  --color-cacau-2: #5c4232;
+  --color-cacau-3: #8a705c;
+  --color-madeira: #b57d40;
+  --color-madeira-2: #8a5a2c;
+  --color-morango: #b8664f;
+  --color-morango-claro: #ebc8b3;
+  --color-morango-escuro: #8a4129;
+  --color-baunilha: #ead9b0;
+  --color-uva: #5b3a32;
+  --color-uva-claro: #dcbfa8;
+  --color-uva-escuro: #2f1c16;
+  --color-maracuja: #d19a3d;
+  --color-maracuja-claro: #efd49a;
+  --color-blueice: #7c5a36;
+  --color-limao: #9da35b;
+  --color-neon: #9c4f27;
+}
+
+/* fundo antes da primeira seção aparecer */
+html {
+  --amb-base: #f2e6d0;
+  --amb-1: #e7ceb0;
+  --amb-2: #ecdab8;
+  --amb-3: #e0cab0;
+}
+::selection {
+  background: #8a4129;
+  color: #fff8ec;
+}
+
+/* papel antigo: um pouco mais de grão no fundo */
+.ambiente__grao {
+  opacity: 0.26;
+}
+
+/* ingredientes do herói com cor de foto antiga */
+.hs .ing__flu {
+  filter: saturate(0.82) sepia(0.14);
+}
+
+/* ───────────────────────────── efeitos que eram rosa/arco-íris */
+.texto-neon {
+  color: #fff3df;
+  text-shadow:
+    0 0 6px rgb(255 255 255 / 0.55),
+    0 0 18px rgb(222 150 70 / 0.85),
+    0 0 42px rgb(222 150 70 / 0.5);
+}
+.botao-liquido::before {
+  background: conic-gradient(from var(--giro, 0deg), #c8873e, #ead9b0, #8a4129, #d9a441, #6b4429, #c8873e);
+}
+.botao-liquido::after {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%),
+    rgb(46 28 18 / 0.9);
+}
+.borda-ia {
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(120deg, #c8873e, #ead9b0, #8a4129, #d9a441, #c8873e) border-box;
+  background-size:
+    100% 100%,
+    300% 300%;
+}
+.cursor-digitando::after {
+  color: #9c4f27;
+}
+html .rmc-card:focus-visible {
+  box-shadow:
+    0 28px 60px -24px rgba(0, 0, 0, 0.45),
+    0 0 0 2px #9c4f27;
+}
+
+/* sombras coloridas (rosa e roxo) viram sombra marrom */
+[class*="255_61_127"],
+[class*="163_36_63"],
+[class*="122_23_48"],
+[class*="60_10_20"] {
+  --tw-shadow-color: rgb(110 60 30 / 0.5);
+}
+[class*="46_15_58"] {
+  --tw-shadow-color: rgb(46 28 18 / 0.55);
+}
+
+/* ───────────────────────────── cores fixas de algumas seções */
+.bg-\[\#ff9db1\] {
+  background-color: #e0b39c;
+}
+.bg-\[\#ffc24f\] {
+  background-color: #e3bd6e;
+}
+.text-\[\#5b7d14\] {
+  color: #7a5a24;
+}
+
+/* ───────────────────────────── painel */
+.bg-\[\#f6efe4\] {
+  background-color: #f1e5cf;
+}
+.bg-\[\#fff7f9\] {
+  background-color: #fbf3e6;
+}
+.bg-\[\#ffe1ea\] {
+  background-color: #f3dccd;
+}
+.text-\[\#a3243f\],
+.text-\[\#8a1c3a\] {
+  color: #8a4129;
+}
+[class*="linear-gradient(140deg,#ff3d7f,#e9687f"] {
+  background-image: linear-gradient(140deg, #b8664f, #9c4f27 45%, #6b3a22);
+}
+[class*="linear-gradient(120deg,#7a1730"] {
+  background-image: linear-gradient(120deg, #3f2417 0%, #8a4a2b 38%, #c08040 72%, #e3c48e 100%);
+}
+[class*="rgb(46_15_58/0.55),transparent_70%)"] {
+  background-image:
+    radial-gradient(70% 90% at 90% 10%, rgb(255 255 255 / 0.28), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgb(46 28 18 / 0.5), transparent 70%);
+}
+[class*="linear-gradient(120deg,#fff1f5,#fff8ec)"] {
+  background-image: linear-gradient(120deg, #f6eadb, #fbf4e8);
+}
+[class*="linear-gradient(140deg,#ff3d7f,#f6a93b)"] {
+  background-image: linear-gradient(140deg, #9c4f27, #d19a3d);
+}
